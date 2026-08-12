@@ -1,0 +1,54 @@
+name: Backup Postman Collections
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+env:
+  POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.repository }}-postman-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download collections
+        shell: pwsh
+        run: |
+          $collections = @{
+              "Nano.Lessons.json"    = "54171025-4800651c-9d7d-482e-9e0b-1d39a8effa10"
+              "Nano.Templates.json"  = "54171025-03ac6c5f-b0dc-4171-8c23-0d59ebe2a4b9"
+          }
+
+          New-Item -ItemType Directory -Force -Path "collections" | Out-Null
+
+          foreach ($collection in $collections.GetEnumerator()) {
+              $uri = "https://api.getpostman.com/collections/$($collection.Value)"
+
+              Invoke-RestMethod `
+                  -Uri $uri `
+                  -Headers @{
+                      "X-Api-Key" = $env:POSTMAN_API_KEY
+                  } `
+                  -OutFile "collections/$($collection.Key)"
+          }
+
+      - name: Commit changes
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add collections/
+
+          if (git diff --cached --quiet) {
+              Write-Host "No changes to commit."
+          }
+          else {
+              git commit -m "Backup Postman collections"
+              git push
+          }
