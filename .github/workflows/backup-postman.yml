@@ -52,3 +52,17 @@ jobs:
               git commit -m "Backup Postman collections"
               git push
           }
+
+      - name: GitHub Release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: backup-${{ github.run_number }}
+          name: "Backup ${{ github.run_number }}"
+          body: |
+            Postman collection backup
+
+            Commit: ${{ github.sha }}
+            Build run: ${{ github.run_number }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          draft: false
+          prerelease: false
