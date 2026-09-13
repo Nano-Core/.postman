@@ -20,8 +20,8 @@ jobs:
         shell: pwsh
         run: |
           $collections = @{
-              "Nano.Lessons.json"    = "54171025-4800651c-9d7d-482e-9e0b-1d39a8effa10"
-              "Nano.Templates.json"  = "54171025-03ac6c5f-b0dc-4171-8c23-0d59ebe2a4b9"
+              "Nano.Lessons.json"    = "54171025-0f06fb7b-c237-47c6-a168-df5c62e97ec8"
+              "Nano.Templates.json"  = "54171025-2459bcaf-f754-4fcb-867f-bcea4600c84d"
           }
 
           New-Item -ItemType Directory -Force -Path "collections" | Out-Null
