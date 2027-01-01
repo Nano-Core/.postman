@@ -56,6 +56,7 @@ jobs:
       - name: GitHub Release
         uses: ncipollo/release-action@v1
         with:
+          immutableCreate: true
           tag: backup-${{ github.run_number }}
           name: "Backup ${{ github.run_number }}"
           body: |
